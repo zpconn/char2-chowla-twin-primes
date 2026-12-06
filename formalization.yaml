@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+project:
+  name: "char2-chowla-twin-primes"
+  authors: [Zach Conn]
+  description: >
+    A Lean 4 proof of the fixed-`q` `k`-point Chowla conjecture and quantitative twin primes
+    conjecture over `𝔽_q[T]` in characteristic 2 (`q = 2^a`), built on top of Mathlib and
+    AxiomMath/Stacks. Extends the odd-characteristic strategy of Sawin–Shusterman
+    (Ann. of Math. 196, 2022) to the characteristic-2 case noted as open in their Remark 1.10.
+  responsible_maintainers: [Zach Conn]
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the Chowla and twin primes conjectures over 𝔽_q[T]"
+    authors: [Will Sawin, Mark Shusterman]
+    id: "https://arxiv.org/abs/1808.04001"
+    type: "article"
+    location: "Ann. of Math. 196 (2022), 457–506; Remark 1.10"
+    relationship: "background"
+    note: "Sawin–Shusterman prove both conjectures for odd characteristic p and note characteristic 2 as an open question in Remark 1.10. This repository proves the characteristic-2 case directly in Lean 4."
+  - title: "LeanEval: ChowlaAndTwinPrimeOverFqT.lean"
+    authors: [Thomas Browning]
+    id: "https://github.com/leanprover/lean-eval"
+    type: "other"
+    location: "LeanEval/NumberTheory/ChowlaAndTwinPrimeOverFqT.lean (commit 063acb7)"
+    relationship: "adapts"
+    note: "§0 definitions (`‖f‖`, `primes`, `𝔖_q`) are copied verbatim in `lean/Statements.lean`, and `lean/Control.lean` checks syntactic equality of the conclusion of `twin_primes_count_char_two` against LeanEval's `theorem_1_1` specialized to `p = 2` (LeanEval's theorem assumes odd `p`)."
+
+classification:
+  arxiv: [math.NT, math.AG]
+  msc2020: [11T55, 11N36, 14F20]
+
+status:
+  scope: >
+    Complete Lean 4 proof of all five public characteristic-2 theorems plus convergence of the
+    singular series (`𝔖_q_multipliable`) and §3 sanity checks across 36 proof modules. Two
+    non-proof verification files (`lean/Control.lean` and the embedded reference spec in
+    `scripts/verify_proof.py`) intentionally contain `sorry` placeholders for statement comparison.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: "autonomous"
+      models: [Neon]
+    - method: "agent"
+      models: [Claude, Astra, Neon]
+  notes: >
+    Based on research artifacts produced across months of brainstorming with the help of Claude,
+    Astra, and Neon, with the final Lean proof written entirely by Neon.
+
+review:
+  status: "self-assessed"
+  reviewers: [Zach Conn]
+  notes: >
+    All 36 production Lean modules build with zero `sorry` and depend strictly on
+    `[propext, Classical.choice, Quot.sound]`, verified by `lake build`, `lean/Control.lean`,
+    `scripts/verify_proof.py` (exact kernel `Expr` equality against a 5-Mathlib-import reference
+    spec plus direct uncached transitive body walk), per-module `leanchecker`, and independent
+    Rust kernel replay (`nanoda_bin`).
+
+alignment:
+  statements:
+    - source: "Characteristic-2 k-point Chowla (Sawin–Shusterman Remark 1.10)"
+      lean: "ChowlaAndTwinPrimeOverFqT.chowla_char_two"
+      module: "main"
+      status: "Proved"
+    - source: "Positivity of Hardy–Littlewood singular series in char 2"
+      lean: "ChowlaAndTwinPrimeOverFqT.singularSeries_pos_char_two"
+      module: "main"
+      status: "Proved"
+    - source: "Characteristic-2 quantitative twin primes (von Mangoldt form)"
+      lean: "ChowlaAndTwinPrimeOverFqT.twin_primes_char_two"
+      module: "main"
+      status: "Proved"
+    - source: "Characteristic-2 twin-prime count π₂ (conclusion matching LeanEval theorem_1_1 at p = 2)"
+      lean: "ChowlaAndTwinPrimeOverFqT.twin_primes_count_char_two"
+      module: "main"
+      status: "Proved"
+    - source: "Infinitely many twin primes in char 2 (every sufficiently large degree)"
+      lean: "ChowlaAndTwinPrimeOverFqT.twin_primes_infinite_char_two"
+      module: "main"
+      status: "Proved"
+    - source: "Convergence of the Euler product defining 𝔖_q(h)"
+      lean: "ChowlaAndTwinPrimeOverFqT.𝔖_q_multipliable"
+      module: "main"
+      status: "Proved"
+
+acknowledgements: >
+  We credit Will Sawin and Mark Shusterman for the overarching proof strategy and for posing the
+  characteristic-2 question in Remark 1.10 of their Annals paper; Thomas Browning for the §0
+  definitions and `theorem_1_1` statement in `AnnalsChallenge` / `LeanEval`; Axiom Math for
+  `AxiomMath/Stacks` and the characteristic-agnostic étale-cohomology utilities adapted under
+  `lean/Lib/Etale/`; and the Mathlib community.

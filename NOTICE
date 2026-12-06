@@ -1,0 +1,18 @@
+char2-chowla-twin-primes
+Copyright (c) 2026 Zach Conn (zpconn, zpconn@gmail.com).
+Licensed under the Apache License, Version 2.0.
+
+This repository incorporates verbatim definitions in `lean/Statements.lean` (§0) and
+`lean/Control.lean` (`theorem_1_1`) from:
+
+  LeanEval (`leanprover/lean-eval`, commit 063acb7),
+  `LeanEval/NumberTheory/ChowlaAndTwinPrimeOverFqT.lean`,
+  originating from `ImperialCollegeLondon/AnnalsChallenge` (v1.0.0, commit e32eb14),
+  `AnnalsChallenge/AnnalsOfMathematics/2022-196-2-ChowlaAndTwinPrimeOverFqT.lean`.
+  Copyright (c) 2026 Thomas Browning. Licensed under the Apache License, Version 2.0.
+
+This repository also adapts characteristic-agnostic `Stacks` étale-cohomology bridge
+utilities under `lean/Lib/Etale/` from:
+
+  AxiomMath/LeanEval-solutions (`stacks/LeanEval/Chowla/ChowlaDraft/Etale/`),
+  Copyright (c) 2026 Axiom Math. Licensed under the Apache License, Version 2.0.

@@ -1,0 +1,134 @@
+name: Fresh-runner verification
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+jobs:
+  static-audit:
+    name: Static trust-boundary & forbidden-token audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run static audit
+        run: python3 scripts/verify_proof.py --static
+
+  fresh-runner-build:
+    name: Fresh-runner build, statement fidelity, axioms, & leanchecker
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /usr/local/lib/android \
+            /opt/ghc \
+            /usr/local/.ghcup \
+            /usr/local/share/powershell \
+            /usr/local/share/chromium \
+            /opt/hostedtoolcache \
+            /opt/az \
+            /opt/google \
+            /opt/microsoft \
+            /usr/share/swift \
+            /usr/share/rust \
+            /usr/lib/jvm \
+            /usr/local/share/boost \
+            /usr/local/julia* \
+            /usr/share/miniconda \
+            /usr/local/share/vcpkg \
+            /usr/local/lib/node_modules \
+            /usr/local/aws-cli \
+            /home/runner/.rustup \
+            /home/runner/.cargo \
+            /var/cache/apt || true
+          nproc
+          python3 --version
+          df -h / /mnt 2>/dev/null || df -h /
+          free -h
+
+      - uses: actions/checkout@v4
+
+      - name: Install elan and pinned Lean toolchain
+        run: |
+          TOOLCHAIN=$(cat lean-toolchain)
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain "$TOOLCHAIN"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+
+      - name: Fetch Mathlib olean cache
+        run: |
+          lake exe cache get
+          rm -rf "$HOME/.cache/mathlib"
+          df -h /
+
+      - name: Restore pinned AxiomMath/Stacks olean cache
+        run: |
+          python3 scripts/fetch_stacks_cache.py --restore
+          rm -rf "$HOME"/.elan/toolchains/*/lake/cache/artifacts
+          df -h /
+
+      - name: Configure swapfile for peak Lean / leanchecker memory
+        run: |
+          TOTAL_MEM_GB=$(free -g | awk '/^Mem:/{m=$2} /^Swap:/{s=$2} END{print m+s}')
+          NEED_GB=$((30 - TOTAL_MEM_GB))
+          ROOT_DEV=$(stat -c '%d' /)
+          if [ "$NEED_GB" -gt 0 ] && [ -d /mnt ] && [ "$(stat -c '%d' /mnt)" != "$ROOT_DEV" ]; then
+            MNT_AVAIL=$(df -BG --output=avail /mnt | tail -n 1 | tr -dc '0-9')
+            MNT_TAKE=$((MNT_AVAIL - 2))
+            if [ "$MNT_TAKE" -gt "$NEED_GB" ]; then MNT_TAKE="$NEED_GB"; fi
+            if [ "$MNT_TAKE" -ge 1 ]; then
+              sudo fallocate -l "${MNT_TAKE}G" /mnt/ci-swapfile
+              sudo chmod 600 /mnt/ci-swapfile
+              sudo mkswap /mnt/ci-swapfile
+              sudo swapon /mnt/ci-swapfile
+              NEED_GB=$((NEED_GB - MNT_TAKE))
+            fi
+          fi
+          if [ "$NEED_GB" -gt 0 ]; then
+            ROOT_AVAIL=$(df -BG --output=avail / | tail -n 1 | tr -dc '0-9')
+            ROOT_TAKE=$((ROOT_AVAIL - 6))
+            if [ "$ROOT_TAKE" -gt "$NEED_GB" ]; then ROOT_TAKE="$NEED_GB"; fi
+            if [ "$ROOT_TAKE" -ge 1 ]; then
+              sudo fallocate -l "${ROOT_TAKE}G" /ci-swapfile
+              sudo chmod 600 /ci-swapfile
+              sudo mkswap /ci-swapfile
+              sudo swapon /ci-swapfile
+            fi
+          fi
+          df -h /
+          swapon --show
+          free -h
+
+      - name: Fresh-runner build of all Lean proof modules
+        env:
+          LEAN_ABORT_ON_PANIC: "1"
+        run: |
+          ulimit -s 65536 || true
+          lake build New.Cohomology.ArtinSchreierBridge New.Cohomology.DirichletAP New.Cohomology.SwanAlgebra New.Cohomology.BrauerLift New.Cohomology.DerivedTruncation New.Cohomology.HyperplaneArrangement New.Chowla.Assembly New.TwinPrimes.LargePrimeMeasure
+          lake build New.Cohomology.CurveLefschetz
+          lake build New.Cohomology.CurveGOS
+          lake build New.Cohomology.MDSVanishing
+          lake build
+          lake build Control
+
+      - name: Verify strict kernel Expr equality & transitive axioms
+        run: python3 scripts/verify_proof.py --statement-check
+
+      - name: Run targeted leanchecker across all 36 production modules
+        run: python3 scripts/verify_proof.py --leanchecker --workers 1
