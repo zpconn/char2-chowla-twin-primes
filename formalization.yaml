@@ -5,9 +5,10 @@ project:
   authors: [Zach Conn]
   description: >
     A Lean 4 proof of the fixed-`q` `k`-point Chowla conjecture and quantitative twin primes
-    conjecture over `𝔽_q[T]` in characteristic 2 (`q = 2^a`), built on top of Mathlib and
-    AxiomMath/Stacks. Extends the odd-characteristic strategy of Sawin–Shusterman
-    (Ann. of Math. 196, 2022) to the characteristic-2 case noted as open in their Remark 1.10.
+    conjecture over `𝔽_q[T]` for `q = 2^a` above explicit bounds (`q ≥ 2^19` for twin primes),
+    built on top of Mathlib and AxiomMath/Stacks. Extends the odd-characteristic strategy of
+    Sawin–Shusterman (Ann. of Math. 196, 2022) to the characteristic-2 case noted as open in their
+    Remark 1.10.
   responsible_maintainers: [Zach Conn]
   license: "Apache-2.0"
 

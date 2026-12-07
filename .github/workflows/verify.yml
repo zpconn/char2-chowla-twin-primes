@@ -3,7 +3,17 @@ name: Fresh-runner verification
 on:
   push:
     branches: ["main"]
+    paths-ignore:
+      - "**.md"
+      - "NOTICE"
+      - "LICENSE"
+      - "formalization.yaml"
   pull_request:
+    paths-ignore:
+      - "**.md"
+      - "NOTICE"
+      - "LICENSE"
+      - "formalization.yaml"
   workflow_dispatch:
 
 permissions:

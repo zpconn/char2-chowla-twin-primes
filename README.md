@@ -3,7 +3,8 @@
 [![Fresh-runner verification](https://github.com/zpconn/char2-chowla-twin-primes/actions/workflows/verify.yml/badge.svg)](https://github.com/zpconn/char2-chowla-twin-primes/actions/runs/47886490534)
 
 A Lean 4 proof of the fixed-`q` `k`-point Chowla conjecture and quantitative twin primes
-conjecture over `𝔽_q[T]` in characteristic 2 (`q = 2^a`), built on top of
+conjecture over `𝔽_q[T]` for `q = 2^a` above explicit bounds (`q ≥ 2^19` for twin primes; see
+[Main results](#main-results)), built on top of
 [Mathlib](https://github.com/leanprover-community/mathlib4) and
 [AxiomMath/Stacks](https://github.com/AxiomMath/Stacks).
 
@@ -12,9 +13,9 @@ conjecture over `𝔽_q[T]` in characteristic 2 (`q = 2^a`), built on top of
 Will Sawin and Mark Shusterman (*On the Chowla and twin primes conjectures over `𝔽_q[T]`*,
 *Annals of Mathematics* **196** (2022), 457–506;
 [arXiv:1808.04001](https://arxiv.org/abs/1808.04001)) proved fixed-`q` Chowla and quantitative
-twin primes over `𝔽_q[T]` for `q = p^a` with **odd** prime `p`, and explicitly noted the
-characteristic-2 case (`p = 2`) as open in their Remark 1.10. The overarching proof strategy is
-theirs.
+twin primes over `𝔽_q[T]` for `q = p^a` a sufficiently large power of an **odd** prime `p`, and
+explicitly noted the characteristic-2 case (`p = 2`) as open in their Remark 1.10. The overarching
+proof strategy is theirs.
 
 Sawin and Shusterman use Pellet's formula, `μ(f) = (−1)^{deg f} χ(disc f)`, on fibers `r + s^p`:
 adding a `p`-th power leaves `f′` unchanged, so `μ` becomes a quadratic character of a polynomial
