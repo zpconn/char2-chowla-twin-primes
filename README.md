@@ -1,5 +1,7 @@
 # Fixed-`q` Chowla and quantitative twin primes over `𝔽_q[T]` in characteristic 2
 
+[![Fresh-runner verification](https://github.com/zpconn/char2-chowla-twin-primes/actions/workflows/verify.yml/badge.svg)](https://github.com/zpconn/char2-chowla-twin-primes/actions/runs/47886490534)
+
 A Lean 4 proof of the fixed-`q` `k`-point Chowla conjecture and quantitative twin primes
 conjecture over `𝔽_q[T]` in characteristic 2 (`q = 2^a`), built on top of
 [Mathlib](https://github.com/leanprover-community/mathlib4) and
@@ -13,6 +15,19 @@ Will Sawin and Mark Shusterman (*On the Chowla and twin primes conjectures over 
 twin primes over `𝔽_q[T]` for `q = p^a` with **odd** prime `p`, and explicitly noted the
 characteristic-2 case (`p = 2`) as open in their Remark 1.10. The overarching proof strategy is
 theirs.
+
+Sawin and Shusterman use Pellet's formula, `μ(f) = (−1)^{deg f} χ(disc f)`, on fibers `r + s^p`:
+adding a `p`-th power leaves `f′` unchanged, so `μ` becomes a quadratic character of a polynomial
+in `s`. In characteristic 2 every element of `𝔽_q` is a square, so there is no quadratic
+character. Instead we use Berlekamp's characteristic-2 analogue of Pellet's formula,
+`μ(f) = (−1)^{deg f} ψ(β(f))` for squarefree `f`, with `β` Berlekamp's discriminant (Berlekamp
+1976; used in the large-`q` characteristic-2 setting by Carmon 2015) and `ψ = (−1)^{Tr}`. Since
+`β` depends only on `f` and its first three Hasse derivatives, on the four-power fibers
+`r + w(T⁴)`, `μ` becomes an additive character of a rational function of `w`. This reduces Chowla
+(and, after a Vaughan decomposition, twin primes) to character sums associated to wildly ramified
+Artin–Schreier sheaves on complements of Vandermonde hyperplane arrangements, which we bound using
+cohomology vanishing outside degrees `D` and `D + 1` (where `D` is the dimension), Swan-conductor
+(Grothendieck–Ogg–Shafarevich) Betti bounds, and Deligne's Weil II.
 
 The odd-`p` case was previously formalized in Lean by Axiom Math
 ([`AxiomMath/LeanEval-solutions`](https://github.com/AxiomMath/LeanEval-solutions)) against
@@ -96,8 +111,8 @@ A plain `lake build` on a typical laptop can run out of memory or hit the defaul
 the three heaviest modules (`New.Cohomology.CurveLefschetz`, `New.Cohomology.CurveGOS`,
 `New.Cohomology.MDSVanishing`) peak high in memory and should be built one at a time after their
 prerequisites, the stack limit should be raised (`ulimit -s 65536`), and running `leanchecker` on
-`New.Cohomology.MDSVanishing` peaks near ~20 GiB RSS (so CI adds swap on the 7.6 GiB runner to
-reach ~27–30 GiB total virtual memory and allows up to ~6 hours).
+`New.Cohomology.MDSVanishing` peaks near ~20 GiB RSS (so CI adds swap on top of the public
+runner's 15 GiB RAM to reach ~30 GiB total virtual memory and allows up to ~6 hours).
 
 Staged commands (matching [.github/workflows/verify.yml](.github/workflows/verify.yml)):
 
@@ -114,11 +129,23 @@ lake build Control
 python3 scripts/verify_proof.py --static --statement-check --leanchecker --workers 1
 ```
 
-Observed timings (2-vCPU GitHub Actions `ubuntu-latest` runner unless noted):
-* Static audit: ~8 s
-* Mathlib `.olean` cache fetch: ~3 min
-* `AxiomMath/Stacks` selective `.olean` cache restore (`30,544` jobs): ~49 min
-* Targeted `leanchecker -v` across all 36 proof modules: ~13 min locally in parallel (expect longer sequentially with `--workers 1` on a 2-vCPU CI runner).
+Observed timings on the public GitHub Actions `ubuntu-latest` runner (**4 vCPUs, 15 GiB RAM,
+145 GB disk, ~30 GiB virtual memory with swap**; verified tag `v1.0.0`,
+[run `47886490534`](https://github.com/zpconn/char2-chowla-twin-primes/actions/runs/47886490534),
+**1h 53m 33s** end-to-end):
+* Static trust-boundary & forbidden-token audit: `7 s`
+* Runner disk cleanup, checkout, & `elan` (`v4.35.0`): `2m 10s`
+* Mathlib `.olean` cache fetch: `1m 38s`
+* `AxiomMath/Stacks` selective `.olean` cache restore (`30,544` jobs): `31m 40s`
+* Staged `lake build` (all 36 proof modules + `Control`): `37m 57s`
+* `scripts/verify_proof.py --statement-check` (`Control`, 6/6 kernel `Expr` matches, 14/14 axiom checks, 347,624-constant walk): `6m 29s`
+* `scripts/verify_proof.py --leanchecker --workers 1` (`36/36` proof modules sequentially): `33m 37s` (~13 min locally in parallel)
+
+## References
+
+* E. R. Berlekamp, *An analog to the discriminant over fields of characteristic two*, *Journal of Algebra* **38** (1976), 315–317; [doi:10.1016/0021-8693(76)90222-2](https://doi.org/10.1016/0021-8693(76)90222-2).
+* D. Carmon, *The autocorrelation of the Möbius function and Chowla's conjecture for the rational function field in characteristic 2*, *Phil. Trans. R. Soc. A* **373** (2015); [arXiv:1409.3694](https://arxiv.org/abs/1409.3694).
+* W. Sawin and M. Shusterman, *On the Chowla and twin primes conjectures over `𝔽_q[T]`*, *Annals of Mathematics* **196** (2022), 457–506; [arXiv:1808.04001](https://arxiv.org/abs/1808.04001).
 
 ## License
 

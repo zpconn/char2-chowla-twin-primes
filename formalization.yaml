@@ -19,6 +19,20 @@ sources:
     location: "Ann. of Math. 196 (2022), 457–506; Remark 1.10"
     relationship: "background"
     note: "Sawin–Shusterman prove both conjectures for odd characteristic p and note characteristic 2 as an open question in Remark 1.10. This repository proves the characteristic-2 case directly in Lean 4."
+  - title: "An analog to the discriminant over fields of characteristic two"
+    authors: [Elwyn R. Berlekamp]
+    id: "https://doi.org/10.1016/0021-8693(76)90222-2"
+    type: "article"
+    location: "Journal of Algebra 38 (1976), 315–317"
+    relationship: "background"
+    note: "Supplies Berlekamp's discriminant β(f) and the characteristic-2 analogue of Pellet's parity formula μ(f) = (−1)^{deg f} ψ(β(f)) for squarefree f."
+  - title: "The autocorrelation of the Möbius function and Chowla's conjecture for the rational function field in characteristic 2"
+    authors: [Dan Carmon]
+    id: "https://arxiv.org/abs/1409.3694"
+    type: "article"
+    location: "Phil. Trans. R. Soc. A 373 (2015)"
+    relationship: "background"
+    note: "Proves the large-q limit of Chowla's conjecture in characteristic 2 using Berlekamp's formula."
   - title: "LeanEval: ChowlaAndTwinPrimeOverFqT.lean"
     authors: [Thomas Browning]
     id: "https://github.com/leanprover/lean-eval"
